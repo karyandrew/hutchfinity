@@ -1,6 +1,6 @@
 ---
 sensitivity: public
-version: 1.3.0
+version: 1.4.0
 ---
 
 # Baseplate tessellation experiment
@@ -33,6 +33,8 @@ The matrix keeps `fn=0` so both adaptive constraints remain active and varies bo
 The 0.05mm maximum budget reserves 80% of the nominal 0.25mm per-side foot clearance for manufacturing and process effects. It is a conservative experiment budget, not a claim about printer capability. The 0.025mm p99 limit prevents a candidate from consuming the entire synthetic budget across most of the interface. Sloped and vertical `pad_oversize` pocket walls are isolated by cell-relative extent and inward face orientation, then measured independently of overall bounds. Four fixed cross-sections measure pocket pitch, depth range, opening, and land thickness across every placement. A second diagnostic samples inside every Z slab with no spacing above 0.1mm, and a separately clipped diagnostic samples interface-adjacent horizontal lands. Repetition analysis checks every wall placement by cross-section datums and vertex/centroid surface distance while explicitly leaving exact identity unproved.
 
 The local comparator samples every unique mating-wall edge contour at 0.025mm spacing plus triangle centroids. Adding one spacing to the observed maximum is a conservative diagnostic threshold, not a certified geometric upper bound. The finite horizontal samples and adaptive Z sections improve coverage but do not prove the unsampled continuum or a volumetric minimum wall/land. Consequently `bounded_surface_check_pass` remains false, `surface_acceptance` remains `INCONCLUSIVE`, and volumetric acceptance remains `UNKNOWN` even when the narrower diagnostics pass. A production candidate needs a valid full-surface and volumetric oracle in addition to the physical gate.
+
+The independent [full-surface and solid comparison](solid-comparison.md) adds whole-triangle containment, three-dimensional minimum wall distances and solid differences for the pinned fine row.
 
 ## Run
 
