@@ -1,11 +1,15 @@
 ---
 sensitivity: public
-version: 1.2.0
+version: 1.3.0
 ---
 
 # Baseplate tessellation investigation evidence
 
 ## Result boundary
+
+The [full-surface and solid comparison](solid-comparison.md) subsequently measured all six hash-verified meshes. Fine clears the 0.05 mm full-surface budget across all three classes. The minimum exterior rim and pocket-to-pocket land change by less than 0.004 mm. Physical engagement remains open.
+
+### Original sampled comparator
 
 The unchanged pinned vendor source was rendered for the declared 12-case matrix. The `fine` row passed the predeclared narrow sampled contact, topology, bounds, and cross-section datum checks for Mini, Regular, and Mega. Follow-up comparator diagnostics also cleared for sampled horizontal lands, adaptive Z sections, repeated-pocket samples, and stronger topology invariants. `bounded_surface_check_pass` nevertheless remains false. `fine` is **not accepted as a production contract**: the comparator is not an exact full-surface Hausdorff oracle, no volumetric minimum-wall analysis was performed, and no physical engagement was attempted. The exact-artifact physical gate in issue #37 remains required.
 
@@ -125,7 +129,7 @@ For `fine`, maximum within-row repeated-pocket vertex/centroid deviation was bel
 | Current baseline records all three classes reproducibly | MET | Version, architecture, backend, source/tool hashes, artifact hashes, bytes, facets, components, watertightness, exact bounds, and render durations are recorded. |
 | Effective tessellation control established | MET | Active inherited `$fn/$fa/$fs` path is traced and read back; fixed-fragment exceptions are bounded. |
 | Matrix and tolerances declared before selection | MET | Four rows and numerical limits predated the official render run. |
-| Accepted candidate preserves topology, datums, and contact surface | PARTIAL | `fine` clears the narrow and enhanced sampled diagnostics, including stronger topology invariants. Full-surface and volumetric equivalence remain unknown, so no candidate is accepted. |
+| Accepted candidate preserves topology, datums, and contact surface | PARTIAL | `fine` clears the narrow and enhanced sampled diagnostics, including stronger topology invariants. The subsequent solid comparison bounds full-surface deviation, measures local wall minima and quantifies material added/removed. Final engagement acceptance awaits physical evidence. |
 | Baseplate-only build flags explicit; tub/bin fidelity unchanged | PARTIAL | The isolated runner provides an explicit baseplate-only contract. Production flags remain unchanged pending acceptance, so tub/bin behavior is untouched. |
 | Measured reductions reported without a precommitted claim | MET | Per-artifact byte, facet, and single-run render measurements are recorded for all candidates. |
 | Current documentation records the per-class contract | PARTIAL | The experiment contract and results are current; no candidate has cleared the gates required for a production contract. |
