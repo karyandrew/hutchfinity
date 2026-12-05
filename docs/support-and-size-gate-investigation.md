@@ -1,6 +1,6 @@
 ---
 sensitivity: public
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Acceptance evidence for the support and file-size gate
@@ -67,3 +67,37 @@ The CLI arranged the objects on the bed with 3D auto-orientation disabled. On ma
 Before adding a merge gate, qualify the chosen Linux receiver on the actual product matrix, the planted island in both orientations, the shelf, bridge and byte-identical-content size controls. Require object-specific evidence for the two intended rejection reasons, and make a missing slicer, failed slice or missing warning evidence an incomplete check. Preserve the casing bridge requirement in its existing product-contract lane. Translate it into a separate merge rejection only if the owner expands the two-reason scope. A proxy must reproduce the reference decisions on held-out parts as well as these examples.
 
 **Remaining decision:** name the receiver profiles to govern CI and resolve the #68 acceptance conflict. If the contract follows the slicer's support-needed verdict, this receiver accepts both guides; keep the trapezoidal-guide geometry as a targeted regression. If the owner expects the old guide to fail the new gate, supply an intended receiver that actually rejects it, or authorize a separate explicit guide-geometry rule. The evidence does not justify a generic ban on bridge or overhang-wall labels. No physical result or production-ready gate is established.
+
+## Two public receiver candidates
+
+The product already names its printers. Large tubs and other large parts belong to the Sovol SV08 MAX lane; small bins and cups belong to the Bambu Lab X2D lane. Each needs its own physical validation receipt. The earlier 0.4 mm diagnostic receiver is neither machine's production contract. [Production validation](https://github.com/karyandrew/hutchfinity/issues/37) · [Artifact routing](https://github.com/karyandrew/hutchfinity/issues/38)
+
+The following public presets give the project reproducible *comparison* receivers. All six names refer to the [OrcaSlicer 2.5.1 source revision](https://github.com/OrcaSlicer/OrcaSlicer/tree/eef7710cb102fdb51a9bcdbd9efd61047f44774a/resources/profiles). For this offline comparison, parent presets were resolved first, named includes next, and the leaf's explicit keys last. The three resolved dictionaries were loaded using machine and process `--load-settings` and material `--load-filaments`. The emitted G-code provided an independent readback of the effective numeric settings.
+
+| Lane | Machine / process / material | Selected effective settings |
+| --- | --- | --- |
+| Large parts | `Sovol SV08 MAX 0.8 nozzle` / `0.40mm Standard @Sovol SV08 MAX 0.8 nozzle` / `Generic PETG @Sovol SV08 MAX` | 0.8 mm nozzle, 0.4 mm layers, 0.8 mm line width, flow 0.98, support off, threshold 20°. |
+| Bins and cups | `Bambu Lab X2D 0.4 nozzle` / `0.20mm Standard @BBL X2D` / `Generic PETG @BBL X2D 0.4 nozzle` | Two 0.4 mm nozzles, 0.2 mm layers, 0.42 mm line width, flow 0.95, support off, threshold 30°. Explicit comparison surface: Textured PEI Plate, supported by the filament preset. |
+
+The large-part lane's previously recorded **unprinted** candidate used 1.0 mm lines and 0.4 mm layers, with a separate flow comparison. The public stock process differs in line width alone, so matching printer, nozzle and layer height cannot establish equivalence. Per-object overrides are another source of differences. A receiver must include the effective overrides when a generated package carries them. The small-part routing names the X2D; the production issues do not establish the stock X2D 0.4 mm/PETG/Textured PEI combination as its acceptance authority. [Historical large-part conditions](https://github.com/karyandrew/hutchfinity/issues/37#issuecomment-5857407254) · [Separate validation criteria](https://github.com/karyandrew/hutchfinity/issues/40)
+
+**Distribution.** A verifier can retrieve the official release and the presets at the pinned upstream revision. This keeps the original license and notices with the upstream materials and avoids redistributing personal machine settings, start/end G-code or a modified preset bundle. OrcaSlicer identifies AGPLv3 as its license, whose sections 4 and 5 cover conveying verbatim and modified source. Referencing the unmodified upstream distribution does not grant permission to publish someone else's tuned export or to relabel upstream preset files as Hutchfinity assets. This record distributes only preset identifiers, measured settings and results. [Pinned license](https://github.com/OrcaSlicer/OrcaSlicer/blob/eef7710cb102fdb51a9bcdbd9efd61047f44774a/LICENSE.txt) · [Official release](https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/v2.5.1)
+
+### Replayed controls
+
+The Linux run used the official Ubuntu 24.04 x86-64 AppImage with SHA-256 `073b8105c928356141db0ddbce88b81d52c7a9e2442f9baae0a9089c89ff04eb`. Orca was absent from the host. The binary and missing runtime libraries were extracted into scratch space. The SV08 controls ran on Ubuntu 24.04; the corrected X2D controls ran on Ubuntu 26.04 using the same digest. The latter process was limited to 1.5 GiB, zero swap and one CPU of quota. The Linux host tests did not exercise the CI image, which was unavailable to the unprivileged verifier. The trials retained generated Z orientation, arranged objects on the plate, and enabled strict checking.
+
+| Sample | SV08 stock, Linux | X2D stock with Textured PEI, Linux |
+| --- | --- | --- |
+| Upright pillar / inverted island / anchored bridge | All accepted | All accepted |
+| Island / cantilever shelf | Both rejected. Orca identified floating regions and a floating cantilever respectively. | Both rejected with the same two diagnoses. |
+| Before / after #68, small tub | Both accepted | Both accepted |
+| Before / after #68, large tub | Both accepted | Outside the X2D cup comparison |
+| Small cup | Accepted | Accepted |
+| Stored-ZIP small tub, identical member contents | Accepted despite the 81,998-byte increase | Accepted despite the same byte increase |
+
+On Linux the two support rejections returned shell status 156, `result.json` return code −100, and the generic class `slicing_warning_non_critical`. The diagnostic text identified the actual object and reason. The initial X2D/PETG Linux run inherited Cool Plate and returned −61 for incompatible filament and plate, with an empty warnings array. This is a **receiver setup failure**. With Textured PEI, the Linux X2D run completed all nine applicable controls. A separate macOS run agreed on all eight cases tested there. The large tub was outside the X2D comparison. The choice of build surface changes whether the receiver can run the test at all.
+
+The same Ubuntu 26.04 run replayed every current package in the size table: all 16 module packages on the SV08 receiver and all three cup packages on the X2D receiver. All 19 returned code 0, strict mode true and an empty warnings array. This is a finite part/size matrix. It does not characterize untested dimensions, profiles or physical behavior.
+
+**Disposition.** The stock tuples support a bounded, two-lane regression experiment. They do not establish that production parts require support under an operator's tuned receiver. Use the targeted #68 taper check for guide geometry; all completed stock comparisons agree with the earlier diagnostic receiver that the old guide does not trigger a support-needed warning. Before enabling any merge veto, qualify the pinned receiver in the actual CI image and decide whether the product promises support-free geometry under these published reference receivers. If the promise instead covers a specific tuned production setup, obtain a distributable, identified equivalent and compare its actual decisions. Physical acceptance stays with #37.
