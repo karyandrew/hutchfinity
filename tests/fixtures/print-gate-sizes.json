@@ -1,0 +1,24 @@
+{
+  "headroom": 0.1,
+  "files": {
+    "10x10x10-integral-grid/1-tub.3mf": 250220,
+    "10x10x10-integral-grid/2-casing.3mf": 34277,
+    "10x10x10-integral-grid/3-pegs-and-pull.3mf": 4482,
+    "1x1x5-integral-grid/1-tub.3mf": 15722,
+    "1x1x5-integral-grid/2-casing.3mf": 10496,
+    "1x1x5-integral-grid/3-pegs-and-pull.3mf": 4403,
+    "2x2x5-separate-grid/1-tub.3mf": 9522,
+    "2x2x5-separate-grid/2-casing.3mf": 19477,
+    "2x2x5-separate-grid/3-pegs-and-pull.3mf": 4511,
+    "2x2x5-separate-grid/4-grid.3mf": 9298,
+    "3x5x8-open-infill/1-tub.3mf": 52210,
+    "3x5x8-open-infill/2-casing.3mf": 19415,
+    "3x5x8-open-infill/3-pegs-and-pull.3mf": 4558,
+    "3x5x8-webbed/1-tub.3mf": 52210,
+    "3x5x8-webbed/2-casing.3mf": 21432,
+    "3x5x8-webbed/3-pegs-and-pull.3mf": 4558,
+    "cup-1x1x5/cup-1x1x5h.3mf": 25417,
+    "cup-2x4x10/cup-2x4x10h-2x1-compartments.3mf": 62714,
+    "cup-5x5x10/cup-5x5x10h-1x3-compartments.3mf": 138402
+  }
+}
