@@ -1,11 +1,13 @@
 ---
 sensitivity: public
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Acceptance evidence for the support and file-size gate
 
 The generator already emits print-oriented parts. Two distinct questions remain for a merge gate. Does the slicer judge an output to need support in that orientation? Does the delivered package exceed the size budget for that request? The owner approved these two rejection reasons in [issue #67](https://github.com/karyandrew/hutchfinity/issues/67). This investigation exercises both against generator 2.5.0 at `a1f6776`.
+
+> **Outcome.** The owner chose not to run the slicer in the gate. The gate applies the slicer's own support-needed rule from its source, uses the controls and packages below as its known-good and known-bad cases, and lives in [the print gate](print-gate.md). Which settings it reads is stated there; the measurements below stay as the evidence.
 
 **OrcaSlicer 2.5.1 distinguished a floating island and a cantilever from supported controls, but its strict support warning did not distinguish the original #68 tub guide from the repaired guide.** The shipped generator also deliberately inherits the receiving printer and process settings. A support gate claiming agreement with an unspecified receiver, or claiming that Orca rejected the original guide, would exceed the evidence.
 

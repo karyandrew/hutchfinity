@@ -64,6 +64,8 @@ python3 -m unittest discover -s tests -v
 
 The suite renders actual geometry and exercises generator output. The [system spec](docs/hutchfinity-spec.md) describes the shared casing implementation, dimensions, through-bore stop and current physical-test coupon. The [validation record](docs/generator-validation.md) lists the checked source, test coverage and native-import results. Physical fit and load performance remain separate from CAD and file-format checks.
 
+`./ci` is the merge gate. Besides the suite it rejects a generator version whose parts would need support under the slicer's own rule, or whose 3MF files outgrow their recorded size; see the [print gate](docs/print-gate.md).
+
 ## Why half-pitch
 
 Gridfinity's standard pitch (42mm XY, 7mm Z) is too coarse for many small-parts organization use cases. The hutchfinity system uses **21mm XY / 3.5mm Z** — half of standard on each axis — for denser packing of small bins while preserving compatibility with standard gridfinity bin foot geometry. Bins printed for one pitch system can sit alongside bins printed for the other.
