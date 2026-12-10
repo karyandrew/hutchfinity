@@ -1,0 +1,9 @@
+{
+  "schema": "issue-burn-validation/v1",
+  "commands": [
+    "python3 -B -c 'import subprocess; files=[f for f in subprocess.run([\"git\",\"ls-files\",\"-z\",\"*.py\"],capture_output=True,check=True).stdout.split(b\"\\0\") if f]; assert files; [compile(open(f,\"rb\").read(),f,\"exec\") for f in files]'",
+    "python3 -B -m unittest discover -s tests -t tests -p \"test*.py\"",
+    "cd experiments/baseplate-tessellation && python3 -B -m unittest discover -s . -p \"test*.py\"",
+    "git diff --quiet refs/issue-burn/tested-base HEAD -- \"*.scad\" || { echo \"A .scad file changed and these commands cannot check geometry without OpenSCAD; run ./ci where it is installed.\" >&2; exit 1; }"
+  ]
+}
