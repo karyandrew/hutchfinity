@@ -93,3 +93,5 @@ Issues and PRs welcome.
 
 - `wiki/` - evergreen implementation notes and validated recipes.
 - `adr/` - architecture decision records.
+
+Automated CI checks run before pull requests merge to `main`.
