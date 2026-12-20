@@ -5,6 +5,8 @@ version: 5.1.6
 
 # Gridfinity System PRD — Dental Practice Organization
 
+> **Superseded by [`docs/PRD.md`](PRD.md):** This legacy document predates the unified public Hutchfinity PRD and is retained temporarily pending archive/cleanup review. Use [`PRD.md`](PRD.md) and [`hutchfinity-spec.md`](hutchfinity-spec.md) for active requirements and specifications.
+>
 > **Superseded for tubs:** the current tub height, floor, and magnet contract is in [`hutchfinity-spec.md`](hutchfinity-spec.md) under "Current tub contract". Older tub figures here (23h body, 84.24 mm, 4.75 mm cavity floor, 2.01 mm clearance, tub magnets) are history.
 
 **Audience:** agents drafting and testing SCAD models for the dental gridfinity system. Read this before designing or modifying any tub / baseplate / bin config. It's the owner's north star — your work points at it.

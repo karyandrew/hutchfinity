@@ -48,7 +48,7 @@ The last-but-one row is the tests' coverage of every part the generator makes. T
 
 The check follows Orca's rule, not its code. It slices with a Python slicer and does the 2D offset and boolean steps in OpenSCAD, so vertex positions differ by micrometres. Specifically, it does not reproduce: Orca's abort of the sharp-tail and cantilever checks on a layer with more than 100 overhang pieces or after 30 seconds (the gate keeps checking, which can only be stricter); its erosion test that drops an island thinner than a fifth of a line (the extrudable filter has already removed it); its square-join offsets, for which OpenSCAD's chamfered offset stands in; and raft, belt, tilt and enforcer/blocker handling, none of which the generated parts use. A face lying exactly on a slice plane is read as part of the solid above it.
 
-A closed solid is required, as the generator already requires. A mesh that is not closed is a gate error, not a pass.
+A closed, consistently oriented positive-volume solid is required, as the generator already requires. `check_mesh` validates indexed edge pairing and volume directly; a mesh that is not closed is a `GateError`, not a pass. For component-based 3MF objects carrying `Metadata/model_settings.config`, `package_objects` selects the `normal_part` component (failing closed if missing) and deduplicates copies against full mesh geometry rather than a prefix sample.
 
 ## Size
 

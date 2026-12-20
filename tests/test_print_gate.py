@@ -280,6 +280,126 @@ class BloatedPackages(GateCase):
         self.assertEqual(len(print_gate.size_findings({"a": 1101}, {"a": 1000})), 1)
 
 
+class GateIntegrity(unittest.TestCase):
+    """Contract checks for closed-mesh enforcement, 3MF parsing, deduplication and timeouts."""
+
+    def setUp(self):
+        self.work = Path(tempfile.mkdtemp(prefix="hutchfinity-gate-int-"))
+        self.addCleanup(lambda: [p.unlink() if p.is_file() else p.rmdir()
+                                 for p in sorted(self.work.rglob("*"), reverse=True)] + [self.work.rmdir()])
+
+    def _box(self, dx=10.0, dy=10.0, dz=10.0, extra_verts=0):
+        points = [(0.0, 0.0, 0.0), (dx, 0.0, 0.0), (0.0, dy, 0.0), (dx, dy, 0.0),
+                  (0.0, 0.0, dz), (dx, 0.0, dz), (0.0, dy, dz), (dx, dy, dz)]
+        for i in range(extra_verts):
+            points.append((0.0, 0.0, 0.0))
+        triangles = [
+            (0, 2, 1), (1, 2, 3), (4, 5, 6), (5, 7, 6),
+            (0, 1, 4), (1, 5, 4), (2, 6, 3), (3, 6, 7),
+            (0, 4, 2), (2, 4, 6), (1, 3, 5), (3, 7, 5),
+        ]
+        return {"points": points, "triangles": triangles}
+
+    def test_open_mesh_is_rejected_as_gate_error(self):
+        open_mesh = {
+            "points": [(0.0, 0.0, 0.0), (10.0, 0.0, 0.0), (0.0, 10.0, 0.0), (0.0, 0.0, 10.0)],
+            "triangles": [(0, 2, 1), (0, 1, 3), (1, 2, 3)],  # missing 4th face
+        }
+        with self.assertRaisesRegex(print_gate.GateError, "closed"):
+            print_gate.check_mesh(open_mesh, ["openscad"])
+
+    def test_dangling_object_reference_raises_gate_error(self):
+        bad = self.work / "dangling.3mf"
+        model = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
+            '<resources/><build><item objectid="99"/></build></model>'
+        )
+        with zipfile.ZipFile(bad, "w") as archive:
+            archive.writestr("3D/3dmodel.model", model)
+        with self.assertRaisesRegex(print_gate.GateError, "missing object"):
+            print_gate.package_objects(bad)
+
+    def test_component_object_selects_normal_part_from_model_settings(self):
+        path = self.work / "reordered.3mf"
+        modifier = self._box(2.0, 2.0, 2.0)
+        body = self._box(10.0, 10.0, 10.0)
+
+        def obj_xml(oid, name, mesh):
+            verts = "".join(f'<vertex x="{x}" y="{y}" z="{z}"/>' for x, y, z in mesh["points"])
+            tris = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in mesh["triangles"])
+            return f'<object id="{oid}" name="{name}" type="model"><mesh><vertices>{verts}</vertices><triangles>{tris}</triangles></mesh></object>'
+
+        model = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
+            f'<resources>{obj_xml(1, "slab-plate", modifier)}{obj_xml(2, "Casing", body)}'
+            '<object id="3" name="Casing" type="model"><components>'
+            '<component objectid="1"/><component objectid="2"/>'
+            '</components></object></resources>'
+            '<build><item objectid="3"/></build></model>'
+        )
+        config = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<config><object id="3"><metadata key="name" value="Casing"/>'
+            '<part id="1" subtype="modifier_part"><metadata key="name" value="slab-plate"/></part>'
+            '<part id="2" subtype="normal_part"><metadata key="name" value="Casing"/></part>'
+            '</object></config>'
+        )
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("3D/3dmodel.model", model)
+            archive.writestr("Metadata/model_settings.config", config)
+        found = print_gate.package_objects(path)
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0][0], "Casing")
+        self.assertEqual(max(p[0] for p in found[0][1]["points"]), 10.0)
+
+        # Config with only modifier_part and no normal_part must fail closed with GateError.
+        no_normal = self.work / "no-normal.3mf"
+        bad_config = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<config><object id="3"><metadata key="name" value="Casing"/>'
+            '<part id="1" subtype="modifier_part"><metadata key="name" value="slab-plate"/></part>'
+            '</object></config>'
+        )
+        with zipfile.ZipFile(no_normal, "w") as archive:
+            archive.writestr("3D/3dmodel.model", model)
+            archive.writestr("Metadata/model_settings.config", bad_config)
+        with self.assertRaisesRegex(print_gate.GateError, "normal_part"):
+            print_gate.package_objects(no_normal)
+
+    def test_dedup_does_not_drop_distinct_meshes_sharing_first_50_vertices(self):
+        path = self.work / "two-pegs.3mf"
+        base_a = self._box(10.0, 10.0, 10.0, extra_verts=55)
+        base_b = self._box(10.0, 10.0, 10.0, extra_verts=55)
+        base_b["points"][60] = (99.0, 99.0, 99.0)
+
+        def obj_xml(oid, mesh):
+            verts = "".join(f'<vertex x="{x}" y="{y}" z="{z}"/>' for x, y, z in mesh["points"])
+            tris = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in mesh["triangles"])
+            return f'<object id="{oid}" name="Peg" type="model"><mesh><vertices>{verts}</vertices><triangles>{tris}</triangles></mesh></object>'
+
+        model = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
+            f'<resources>{obj_xml(1, base_a)}{obj_xml(2, base_b)}</resources>'
+            '<build><item objectid="1"/><item objectid="2"/></build></model>'
+        )
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("3D/3dmodel.model", model)
+        self.assertEqual(len(print_gate.package_objects(path)), 2)
+
+    def test_openscad_timeout_raises_gate_error(self):
+        import subprocess
+        from unittest.mock import patch
+        layers = [[[(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]]] * 2
+        with patch.object(print_gate.subprocess, "run",
+                          side_effect=subprocess.TimeoutExpired(["openscad"], 1)):
+            with self.assertRaisesRegex(print_gate.GateError, "timed out"):
+                print_gate.run_chunk(layers, ((0, 0), (10, 10)), print_gate.REFERENCE,
+                                     ["openscad"], 1, [0.1, 0.3])
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--record-baselines"]:
         # Deliberate: record what this version produces as the new size baselines.
