@@ -971,7 +971,8 @@ def self_update() -> None:
     except (OSError, subprocess.TimeoutExpired):
         return
     if result.returncode == 0 and source_commit() != before:
-        os.execv(sys.executable, [sys.executable, str(Path(__file__).resolve()), "--no-update", *sys.argv[1:]])
+        relaunch_args = [arg for arg in sys.argv[1:] if arg != "--auto-update"]
+        os.execv(sys.executable, [sys.executable, str(Path(__file__).resolve()), "--no-update", *relaunch_args])
 
 
 def matching_listener(port: int, out: Path) -> bool:
@@ -1088,7 +1089,8 @@ def main() -> int:
             parser.add_argument(flag, type=type(default), default=default, help=f"{label} ({low} to {high}, default {default})")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--no-browser", action="store_true")
-    parser.add_argument("--no-update", action="store_true", help="skip the git update at app start")
+    parser.add_argument("--auto-update", action="store_true", help="fast-forward a clean main checkout at app start")
+    parser.add_argument("--no-update", action="store_true", help="disable the git update at app start (default)")
     parser.add_argument("--idle-exit", action="store_true", help="stop the app after 30 idle minutes")
     parser.add_argument("--install-shortcut", action="store_true", help="add Hutchfinity.app to the Desktop")
     args = parser.parse_args(argv)
@@ -1102,7 +1104,7 @@ def main() -> int:
                     or args.plain_3mf or args.floor != "integral-grid" or design_changed):
                 parser.error("give three sizes with module, design or print options; "
                              "to use the app, start it without those options and choose them in the form")
-            if not args.no_update:
+            if args.auto_update and not args.no_update:
                 self_update()
             return serve(args.out, args.port, not args.no_browser, args.idle_exit)
         if len(args.size) != 3:
