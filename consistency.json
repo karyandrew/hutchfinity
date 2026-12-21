@@ -1,0 +1,59 @@
+{
+  "schema": "agent-os-consistency/v2",
+  "tag_pattern": "\\b(FR-[0-9]+|NFR-[0-9]+)\\b",
+  "roles": {
+    "requirement": [],
+    "test": [
+      "tests/test_*.py",
+      "experiments/baseplate-tessellation/test_*.py"
+    ],
+    "code": [
+      "hutchfinity.py",
+      "print_gate.py",
+      "print_settings.py",
+      "ci",
+      "scad/*.scad"
+    ],
+    "doc": [
+      "README.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "docs/*.md",
+      "docs/**/*.md",
+      "wiki/*.md"
+    ]
+  },
+  "chain": {
+    "files": [
+      "docs/PRD.md"
+    ],
+    "require_eval_for_requirement": true,
+    "levels": [
+      {
+        "name": "value",
+        "pattern": "^VAL-[A-Z0-9-]+$",
+        "parent": null
+      },
+      {
+        "name": "goal",
+        "pattern": "^GOAL-[A-Z0-9-]+$",
+        "parent": "value"
+      },
+      {
+        "name": "objective",
+        "pattern": "^OBJ-[A-Z0-9-]+$",
+        "parent": "goal"
+      },
+      {
+        "name": "requirement",
+        "pattern": "^(FR|NFR)-[0-9]+$",
+        "parent": "objective"
+      },
+      {
+        "name": "eval",
+        "pattern": "^EVAL-[A-Z0-9-]+$",
+        "parent": "requirement"
+      }
+    ]
+  }
+}

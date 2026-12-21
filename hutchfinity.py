@@ -51,6 +51,8 @@ MAC_APP = "/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
 DEFAULT_OUT = Path.home() / "Downloads" / "hutchfinity"
 PORT = 8421
 IDLE_EXIT_SECONDS = 30 * 60
+OPENSCAD_TIMEOUT = 600
+MAX_WEBBED_ROAD_MM = 4.8  # casing.scad web_pitch=24 requires web + min_pocket = 5 * road <= 24
 
 # name, OpenSCAD variable, default, help, lowest, highest.
 DESIGN_OPTIONS = [
@@ -307,7 +309,9 @@ def run_openscad(label: str, source: Path, overrides: list[str]) -> dict:
         for override in overrides:
             command += ["-D", override]
         try:
-            run = subprocess.run(command + [str(source)], capture_output=True, text=True)
+            run = subprocess.run(command + [str(source)], capture_output=True, text=True, timeout=OPENSCAD_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            raise BuildError(f"{label}: OpenSCAD timed out after {OPENSCAD_TIMEOUT}s") from None
         except OSError as error:
             raise BuildError(f"{label}: could not run OpenSCAD: {error.strerror}") from None
         log = run.stdout + run.stderr
@@ -669,6 +673,11 @@ def _build_module(x, y, h, floor, out, design, printing, work) -> dict:
     provenance = source_provenance()
     casing_core = design.get("casing_core", "solid")
     road, road_source = core_road(printing)
+    if casing_core == "webbed" and road > MAX_WEBBED_ROAD_MM:
+        raise BuildError(
+            f"webbed casing core requires road <= {MAX_WEBBED_ROAD_MM:g} mm "
+            f"(got {road:g} mm from {road_source})"
+        )
     # Only a webbed casing reads the road, so a solid build renders exactly as before.
     extra = (f"core_road={road!r}",) if casing_core == "webbed" and road_source != "default" else ()
     render_part = lambda part: render(part, x, y, h, floor, design, extra if part == "casing" else ())
@@ -689,8 +698,10 @@ def _build_module(x, y, h, floor, out, design, printing, work) -> dict:
         ("2-casing.3mf", [("Casing", casing, 1)]),
         ("3-pegs-and-pull.3mf", [("Peg", peg, peg_total), ("Pull", pull, 1)]),
     ]
+    grid = None
     if floor == "separate-grid":
-        jobs.append(("4-grid.3mf", [("Grid", render_part("grid-insert"), 1)]))
+        grid = render_part("grid-insert")
+        jobs.append(("4-grid.3mf", [("Grid", grid, 1)]))
     for _, objects in jobs:
         for name, mesh, _ in objects:
             if mesh["pieces"] != 1:
@@ -723,8 +734,10 @@ def _build_module(x, y, h, floor, out, design, printing, work) -> dict:
                                           not printing.geometry_only),
         "printing": printing.record(),
         "peg_total": peg_total,
-        "sizes_mm": {"tub": tub["size_mm"], "casing": casing["size_mm"], "pull": pull["size_mm"], "peg": peg["size_mm"]},
-        "facets": {"tub": tub["facets"], "casing": casing["facets"], "pull": pull["facets"], "peg": peg["facets"]},
+        "sizes_mm": {"tub": tub["size_mm"], "casing": casing["size_mm"], "pull": pull["size_mm"], "peg": peg["size_mm"],
+                     **({"grid": grid["size_mm"]} if grid is not None else {})},
+        "facets": {"tub": tub["facets"], "casing": casing["facets"], "pull": pull["facets"], "peg": peg["facets"],
+                   **({"grid": grid["facets"]} if grid is not None else {})},
         "notes": tub["notes"] + casing["notes"] + pull["notes"] + ["See PRINTING.md for orientations, exact process overrides, and inherited settings."],
         "files": records,
     }
@@ -884,7 +897,22 @@ class App(BaseHTTPRequestHandler):
     out_dir = DEFAULT_OUT
     last_used = time.time()
     active_builds = 0
+    active_requests = 0
     activity_lock = threading.Lock()
+
+    def _host_allowed(self) -> bool:
+        host = (self.headers.get("Host") or "").strip().lower()
+        if not host:
+            return True
+        if host.startswith("["):
+            hostname = host.split("]", 1)[0] + "]"
+        else:
+            hostname = host.split(":", 1)[0]
+        return hostname in {"127.0.0.1", "localhost", "[::1]"}
+
+    def _touch_activity(self) -> None:
+        with App.activity_lock:
+            App.last_used = time.time()
 
     def reply(self, status: int, body: bytes, kind: str) -> None:
         self.send_response(status)
@@ -894,7 +922,9 @@ class App(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self) -> None:
-        App.last_used = time.time()
+        self._touch_activity()
+        if not self._host_allowed():
+            return self.reply(403, b"forbidden", "text/plain")
         url = urlparse(self.path)
         if url.path == "/":
             return self.reply(200, page().encode(), "text/html; charset=utf-8")
@@ -911,6 +941,9 @@ class App(BaseHTTPRequestHandler):
         self.run_build(url.path, q)
 
     def do_POST(self) -> None:
+        self._touch_activity()
+        if not self._host_allowed():
+            return self.reply(403, b"forbidden", "text/plain")
         url = urlparse(self.path)
         if url.path not in ("/build", "/cup"):
             return self.reply(404, b"not found", "text/plain")
@@ -923,7 +956,7 @@ class App(BaseHTTPRequestHandler):
             q = json.loads(self.rfile.read(length))
             if not isinstance(q, dict):
                 raise ValueError("request must be a JSON object")
-        except (ValueError, UnicodeError) as error:
+        except (ValueError, UnicodeError, RecursionError) as error:
             return self.reply(400, json.dumps({"error": str(error)}).encode(), "application/json")
         self.run_build(url.path, q)
 
@@ -946,6 +979,8 @@ class App(BaseHTTPRequestHandler):
                     pass  # The saved path remains usable if Finder cannot open.
         except (BuildError, ValueError, TypeError) as error:
             result, status = {"error": str(error)}, 400
+        except Exception as error:
+            result, status = {"error": f"unexpected error: {error}"}, 500
         finally:
             with App.activity_lock:
                 App.last_used = time.time()
@@ -1006,12 +1041,43 @@ def serve(out: Path, port: int, open_browser: bool, idle_exit: bool) -> int:
                              "different settings. Stop that listener or choose another --port.") from None
         raise BuildError(f"Could not start the app on port {port}: {error.strerror or str(error)}") from None
     App.out_dir = out
+    with App.activity_lock:
+        App.last_used = time.time()
+    orig_process = server.process_request
+    orig_thread = server.process_request_thread
+
+    def tracked_thread(request, client_address):
+        try:
+            orig_thread(request, client_address)
+        finally:
+            with App.activity_lock:
+                App.last_used = time.time()
+                App.active_requests = max(0, App.active_requests - 1)
+
+    def tracked_process(request, client_address):
+        with App.activity_lock:
+            App.last_used = time.time()
+            App.active_requests += 1
+        try:
+            orig_process(request, client_address)
+        except BaseException:
+            with App.activity_lock:
+                App.active_requests = max(0, App.active_requests - 1)
+            raise
+
+    server.process_request_thread = tracked_thread
+    server.process_request = tracked_process
     print(f"Hutchfinity {VERSION} is at {url} (Ctrl-C to stop). Files go to {out}")
     if open_browser:
         webbrowser.open(url)
     server.timeout = 30
     try:
-        while not idle_exit or App.active_builds or time.time() - App.last_used < IDLE_EXIT_SECONDS:
+        while True:
+            with App.activity_lock:
+                still_busy = (not idle_exit or App.active_builds > 0 or App.active_requests > 0
+                              or time.time() - App.last_used < IDLE_EXIT_SECONDS)
+            if not still_busy:
+                break
             server.handle_request()
     except KeyboardInterrupt:
         pass
@@ -1024,12 +1090,17 @@ def install_shortcut(desktop: Path) -> Path:
     if platform.system() != "Darwin":
         raise BuildError("the clickable shortcut is macOS only; run python3 hutchfinity.py here")
     path = "/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin"
-    script = (
-        f'do shell script "export PATH={path}; cd {shlex_quote(str(ROOT))}; '
-        f'nohup python3 hutchfinity.py --idle-exit > /dev/null 2>&1 &"'
+    shell_cmd = (
+        f"export PATH={path}; cd {shlex_quote(str(ROOT))}; "
+        "nohup python3 hutchfinity.py --idle-exit > /dev/null 2>&1 &"
     )
+    applescript_cmd = shell_cmd.replace("\\", "\\\\").replace('"', '\\"')
+    script = f'do shell script "{applescript_cmd}"'
     target = desktop / "Hutchfinity.app"
-    subprocess.run(["osacompile", "-o", str(target), "-e", script], check=True)
+    try:
+        subprocess.run(["osacompile", "-o", str(target), "-e", script], check=True)
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise BuildError(f"Could not create macOS shortcut: {error}") from None
     return target
 
 

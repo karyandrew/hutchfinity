@@ -12,10 +12,11 @@ The authored system parts are:
 
 - `tub.scad` - drawer pan
 - `casing.scad` - one-slot enclosure
-- `handle.scad` - optional glue-on pull
+- `casing_core.scad` - webbed wall and open-infill setting-region helpers
+- `knob.scad` - optional glue-on pull
 - `peg.scad` - inter-casing stack link
 
-Casings stack vertically into chests. Tubs slide drawer-style. Optional magnets provide closed retention and an extended-warning detent. All XY dimensions derive parametrically from tub cell count and pitch.
+Casings stack vertically into chests. Tubs slide drawer-style. Optional magnets are a reserved variant (disabled in default generated parts pending separate physical validation). All XY dimensions derive parametrically from tub cell count and pitch.
 
 ## Public Repository Hygiene
 

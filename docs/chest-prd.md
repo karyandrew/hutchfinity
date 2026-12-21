@@ -5,6 +5,8 @@ version: 1.6.0
 
 # Hutchfinity Chest PRD
 
+> **Superseded by [`docs/PRD.md`](PRD.md):** This historical chest PRD is retained temporarily for reference. Active product requirements and verification links now live in [`PRD.md`](PRD.md) alongside [`hutchfinity-spec.md`](hutchfinity-spec.md).
+
 > **Current generator:** [`hutchfinity-spec.md`](hutchfinity-spec.md) defines the authored tub, 3.0 mm casing slab and continuous peg-stop bore. Ordinary generated tubs and casings have no magnet wells. Older tub figures here (23h body, 84.24 mm, 4.75 mm cavity floor, 2.01 mm clearance) and the magnet-specific sections describe historical prototypes or an optional variant requiring separate validation.
 
 **Audience:** agents and contributors drafting the Hutchfinity chest SCAD modules. Read this before designing or modifying `tub.scad`, `casing.scad`, `knob.scad`, or `peg.scad`.
