@@ -62,9 +62,9 @@ Settings-bearing files target OrcaSlicer. Import them as a project when you want
 python3 -m unittest discover -s tests -v
 ```
 
-The suite renders actual geometry and exercises generator output. The [system spec](docs/hutchfinity-spec.md) describes the shared casing implementation, dimensions, through-bore stop and current physical-test coupon. The [validation record](docs/generator-validation.md) lists the checked source, test coverage and native-import results. Physical fit and load performance remain separate from CAD and file-format checks.
+The suite renders actual geometry and exercises generator output. The [living PRD](docs/PRD.md) holds the active requirements and verification chain. The [system spec](docs/hutchfinity-spec.md) describes the shared casing implementation, dimensions, through-bore stop and current physical-test coupon. The [validation record](docs/generator-validation.md) lists the checked source, test coverage and native-import results. Physical fit and load performance remain separate from CAD and file-format checks.
 
-`./ci` is the merge gate. Besides the suite it rejects a generator version whose parts would need support under the slicer's own rule, or whose 3MF files outgrow their recorded size; see the [print gate](docs/print-gate.md).
+`./ci` is the local offline verification gate. Besides the suite it rejects a generator version whose parts would need support under the slicer's own rule, whose meshes are not closed solids, or whose 3MF files outgrow their recorded size; see the [print gate](docs/print-gate.md).
 
 ## Why half-pitch
 

@@ -23,7 +23,8 @@ sys.path.insert(0, str(ROOT))
 import hutchfinity  # noqa: E402
 import print_settings  # noqa: E402
 
-OPENSCAD = os.environ.get("OPENSCAD_BIN") or shutil.which("openscad")
+OPENSCAD = (os.environ.get("OPENSCAD_BIN") or shutil.which("openscad")
+            or (hutchfinity.MAC_APP if Path(hutchfinity.MAC_APP).is_file() else None))
 BACKEND = []
 if OPENSCAD:
     help_result = subprocess.run([OPENSCAD, "--help"], text=True, capture_output=True)
