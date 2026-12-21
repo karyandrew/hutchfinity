@@ -7,7 +7,7 @@ version: 1.0.0
 
 Canonical living PRD for **Hutchfinity**: a public, general-purpose, parametric modular drawer chest system built around Gridfinity Extended at half pitch (**21 mm XY × 3.5 mm Z**).
 
-This document reconciles the current product intent across the legacy split PRDs ([`chest-prd.md`](chest-prd.md) and [`gridfinity-system-prd.md`](gridfinity-system-prd.md), both superseded here), the active technical specification ([`hutchfinity-spec.md`](hutchfinity-spec.md)), the offline print gate ([`print-gate.md`](print-gate.md)), [`README.md`](../README.md), and the live generator and SCAD source.
+This document reconciles the current product intent across the legacy split PRDs ([`chest-prd.md`](chest-prd.md) and the retired `gridfinity-system-prd.md`), the active technical specification ([`hutchfinity-spec.md`](hutchfinity-spec.md)), the offline print gate ([`print-gate.md`](print-gate.md)), [`README.md`](../README.md), and the live generator and SCAD source.
 
 ---
 
@@ -99,4 +99,4 @@ Every requirement below links upward through Objectives and Goals to Core Values
 ## 3. Superseded Legacy PRDs
 
 - [`docs/chest-prd.md`](chest-prd.md) — Historical chest-only PRD (v1.6.0). Retained temporarily as a reference archive candidate; all active requirements and chain links live in this document (`docs/PRD.md`).
-- [`docs/gridfinity-system-prd.md`](gridfinity-system-prd.md) — Legacy tub/baseplate/bin PRD (v5.1.6) containing historical domain-specific context that does not reflect Hutchfinity's public general-purpose organizer scope. Superseded by `docs/PRD.md` and [`docs/hutchfinity-spec.md`](hutchfinity-spec.md); scheduled for separate cleanup review.
+- `docs/gridfinity-system-prd.md` — Retired legacy tub/baseplate/bin PRD superseded by `docs/PRD.md` and [`docs/hutchfinity-spec.md`](hutchfinity-spec.md).

@@ -191,6 +191,21 @@ class HttpAndSafetyRegressions(TemporaryOutput):
         self.assertEqual((cups / "existing.3mf").read_bytes(), b"keep-me")
         self.assertEqual((cups / "cup-1.3mf").read_bytes(), b"old-cup")
 
+    def test_app_start_skips_self_update_unless_opted_in(self):
+        cases = (
+            ([], False),
+            (["--auto-update"], True),
+            (["--auto-update", "--no-update"], False),
+        )
+        for flags, expect_update in cases:
+            with self.subTest(flags=flags), \
+                    patch.object(generator.sys, "argv", ["hutchfinity.py", "--no-browser", *flags]), \
+                    patch.object(generator, "self_update") as update, \
+                    patch.object(generator, "serve", return_value=0) as serve:
+                self.assertEqual(generator.main(), 0)
+            self.assertEqual(update.call_count, 1 if expect_update else 0)
+            serve.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

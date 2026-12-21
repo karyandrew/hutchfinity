@@ -111,7 +111,6 @@ For `fine`, maximum within-row repeated-pocket vertex/centroid deviation was bel
 
 | Check | Result |
 |---|---|
-| Kickoff packet validator | PASS — operator-stated requirement, full body receipt, `comments_state: none`, learned/applied governing records |
 | `bash -n experiments/baseplate-tessellation/run.sh` | PASS |
 | `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest experiments/baseplate-tessellation/test_mesh_audit.py` | PASS — 9 tests, including known pass/fail comparison, contact partition, horizontal sampling, all-Z spacing, repeated pockets, topology orientation, manifest assembly, and timing rejection |
 | Complete matrix | PASS — 12/12 renders and audits; 9/9 comparisons; all exit 0 |

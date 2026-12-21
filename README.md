@@ -34,7 +34,7 @@ Each 3MF is one print job, already oriented. With no print options selected, it 
 - `python3 hutchfinity.py 10 10 10 --stack-gap 0.8` does the same from a terminal. `--help` lists every option and its allowed range. Every run builds one tub, one casing, its pegs and one pull. Tubs hold at least a 5h bin.
 - `python3 hutchfinity.py cup 2 4 10 --across 2` builds one cup, also from the app, into a `cups` folder. It takes cells wide, cells deep, height in 3.5 mm units, compartments and wall.
 - `python3 hutchfinity.py module 10 10 10` is an explicit alias for the module command.
-- `python3 hutchfinity.py --install-shortcut` adds a clickable `Hutchfinity.app` to a Mac's Desktop. Automatic updates only run from a clean `main` checkout.
+- `python3 hutchfinity.py --install-shortcut` adds a clickable `Hutchfinity.app` to a Mac's Desktop. Pass `--auto-update` at app start to fast-forward a clean `main` checkout.
 - The manifest records the generator version, source commit, whether local changes were present, source-input hashes and output hashes.
 
 ### Optional print settings

@@ -5,7 +5,6 @@ date: 2026-06-07
 date_modified: 2026-09-04
 testbed: magnet_crush_rib_testbed v1.2.0
 sources:
-  - https://github.com/karyandrew/second-brain/issues/2249
   - magnet_crush_rib_testbed.scad
 ---
 
