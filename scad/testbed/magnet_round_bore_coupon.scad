@@ -61,10 +61,11 @@ PLATE_X = 2 * MARGIN_X + (COLS - 1) * WELL_PITCH_X; // 94.0 mm
 PLATE_Y = ROW0_Y + ROW1_Y;                          // 54.0 mm
 PLATE_Z = 8.0;                                      // 3.40 mm solid web between opposing 2.30 mm wells
 
-// Recessed face markings sized for legibility on both fine and coarse profiles.
+// Recessed face markings. At 6.0 mm the bold strokes are about one 0.8 mm
+// nozzle wide, so the marks stay open on the coarse profile.
 LABEL_MARGIN_Y = 6.5;
-LABEL_SIZE = 4.2;
-FACE_LABEL_SIZE = 4.2;
+LABEL_SIZE = 6.0;
+FACE_LABEL_SIZE = 6.0;
 LABEL_DEPTH = 0.8;
 LABEL_FONT = "Liberation Sans:style=Bold";
 TOP_FACE_LABEL = "TOP 6x1.5";

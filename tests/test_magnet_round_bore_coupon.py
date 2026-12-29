@@ -45,6 +45,7 @@ CONTROL_8B = {
 EXPECTED_WELL_DEPTH = 2.30
 EXPECTED_WELL_CHAMFER = 0.30
 EXPECTED_PLATE_SIZE = [94.0, 54.0, 8.0]
+NOZZLE_DIAMETER = 0.8  # the production process this coupon is judged on (issue #30)
 
 
 class CouponContract(unittest.TestCase):
@@ -389,6 +390,28 @@ intersection() {{
 }}
 """, empty=True)
 
+    def test_label_strokes_are_wide_enough_for_the_production_nozzle(self):
+        """Marks narrower than the nozzle smear shut, so a printed size could not be read."""
+        entries, plate = self.layout_metadata()
+        zones = [(e["label"], e[f"{face}_label"], 8.5, face) for e in entries for face in ("top", "bed")]
+        zones += [("face-id", [plate[0] / 2, plate[1] / 2], 22.0, face) for face in ("top", "bed")]
+        for label, (x, y), half_width, face in zones:
+            cut_z = plate[2] - 0.4 if face == "top" else 0.4
+            marks = f"""
+                difference() {{
+                    translate([{x - half_width}, {y - 3.5}]) square([{2 * half_width}, 7]);
+                    projection(cut=true) translate([0, 0, {-cut_z}]) magnet_round_bore_coupon();
+                }}
+            """
+            nozzle_r = NOZZLE_DIAMETER / 2
+            whole = self.render(f"use <{COUPON}>;\nlinear_extrude(1) {{ {marks} }}")
+            traced = self.render_or_none(
+                f"use <{COUPON}>;\n$fn=24; linear_extrude(1) "
+                f"offset(r={nozzle_r}) offset(r=-{nozzle_r}) {{ {marks} }}")
+            share = traced["volume_mm3"] / whole["volume_mm3"] if traced else 0.0
+            with self.subTest(label=label, face=face):
+                self.assertGreater(share, 0.90, f"only {share:.0%} of the mark is as wide as the nozzle")
+
     def test_readable_labels_engraved_and_properly_oriented_on_both_faces(self):
         entries, plate = self.layout_metadata()
         plate_x, plate_y, plate_z = plate
@@ -397,11 +420,11 @@ intersection() {{
         for e in entries:
             tx, ty = e["top_label"]
             bx, by = e["bed_label"]
-            boxes.append((f"top:{e['label']}", tx - 7.5, tx + 7.5, ty - 3.0, ty + 3.0, plate_z - 0.79, plate_z - 0.01))
-            boxes.append((f"bed:{e['label']}", bx - 7.5, bx + 7.5, by - 3.0, by + 3.0, 0.01, 0.79))
-        boxes.append(("top:face-id", plate_x / 2 - 20.0, plate_x / 2 + 20.0,
+            boxes.append((f"top:{e['label']}", tx - 8.5, tx + 8.5, ty - 3.0, ty + 3.0, plate_z - 0.79, plate_z - 0.01))
+            boxes.append((f"bed:{e['label']}", bx - 8.5, bx + 8.5, by - 3.0, by + 3.0, 0.01, 0.79))
+        boxes.append(("top:face-id", plate_x / 2 - 21.0, plate_x / 2 + 21.0,
                       plate_y / 2 - 3.0, plate_y / 2 + 3.0, plate_z - 0.79, plate_z - 0.01))
-        boxes.append(("bed:face-id", plate_x / 2 - 20.0, plate_x / 2 + 20.0,
+        boxes.append(("bed:face-id", plate_x / 2 - 21.0, plate_x / 2 + 21.0,
                       plate_y / 2 - 3.0, plate_y / 2 + 3.0, 0.01, 0.79))
 
         box_scad = "\n".join(
