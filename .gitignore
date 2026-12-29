@@ -10,6 +10,12 @@ preview/*
 preview/issue-32/*
 !preview/issue-32/single-slot-hero.png
 !preview/issue-32/single-slot-exploded.png
+!preview/issue-32-hero-polish/
+preview/issue-32-hero-polish/*
+!preview/issue-32-hero-polish/single-slot-hero-nanobanana.jpg
+!preview/issue-32-hero-polish/single-slot-hero-cad-composite.png
+!preview/issue-32-hero-polish/comparison-sheet.png
+!preview/issue-32-hero-polish/metrics.json
 
 # OS noise
 .DS_Store
