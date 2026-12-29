@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "scene_id": "single-slot-hero",
+  "source_commit": "29273ab21605eba859088c18fd1bc50087d86709",
+  "cad_source": {
+    "path": "preview/issue-32/single-slot-hero.png",
+    "dimensions": [
+      2048,
+      2048
+    ],
+    "sha256": "0adb88b18957c7b7669f38b0a2afa989ac765135cb2da50d7d25274cb384d183",
+    "foreground_bounds_inclusive": [
+      199,
+      508,
+      1943,
+      1580
+    ],
+    "foreground_area_px": 1148337
+  },
+  "restage": {
+    "path": "preview/issue-32-hero-polish/single-slot-hero-nanobanana.jpg",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "sha256": "85f6c40d9c6b9955995bc5c7fad3d0480516c8e25e1963dab8c7b85c430b80c2"
+  },
+  "evaluation": {
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "cad_resize": "LANCZOS",
+    "mask_resize": "NEAREST",
+    "cad_silhouette_pixels": 2033,
+    "cad_interior_edge_pixels": 11033,
+    "cad_all_edge_pixels": 17337,
+    "cad_edge_threshold": 8.0,
+    "iou_note": "Foreground mask IoU is omitted from automated gating because the restage sits on a textured warm-oak desk whose brightness and hue overlap the off-white tub and cast shadow; silhouette edge recall, interior structural edge recall, and exact Euclidean edge distance provide unmanipulated alignment evidence."
+  },
+  "edge_alignment": {
+    "primary": {
+      "sobel_threshold": 8.0,
+      "restage_edge_pixels": 49179,
+      "restage_edge_density_pct": 4.69,
+      "silhouette_recall_2px_pct": 99.31,
+      "silhouette_recall_4px_pct": 100.0,
+      "interior_recall_2px_pct": 83.74,
+      "interior_recall_4px_pct": 86.6,
+      "all_cad_edges_recall_2px_pct": 89.29,
+      "all_cad_edges_recall_4px_pct": 91.47
+    },
+    "threshold_sweep": [
+      {
+        "sobel_threshold": 5.0,
+        "restage_edge_pixels": 119610,
+        "restage_edge_density_pct": 11.41,
+        "silhouette_recall_2px_pct": 100.0,
+        "silhouette_recall_4px_pct": 100.0,
+        "interior_recall_2px_pct": 89.12,
+        "interior_recall_4px_pct": 92.02,
+        "all_cad_edges_recall_2px_pct": 93.07,
+        "all_cad_edges_recall_4px_pct": 94.92
+      },
+      {
+        "sobel_threshold": 8.0,
+        "restage_edge_pixels": 49179,
+        "restage_edge_density_pct": 4.69,
+        "silhouette_recall_2px_pct": 99.31,
+        "silhouette_recall_4px_pct": 100.0,
+        "interior_recall_2px_pct": 83.74,
+        "interior_recall_4px_pct": 86.6,
+        "all_cad_edges_recall_2px_pct": 89.29,
+        "all_cad_edges_recall_4px_pct": 91.47
+      },
+      {
+        "sobel_threshold": 10.0,
+        "restage_edge_pixels": 30516,
+        "restage_edge_density_pct": 2.91,
+        "silhouette_recall_2px_pct": 97.84,
+        "silhouette_recall_4px_pct": 99.66,
+        "interior_recall_2px_pct": 78.96,
+        "interior_recall_4px_pct": 82.17,
+        "all_cad_edges_recall_2px_pct": 85.68,
+        "all_cad_edges_recall_4px_pct": 88.51
+      },
+      {
+        "sobel_threshold": 12.0,
+        "restage_edge_pixels": 21231,
+        "restage_edge_density_pct": 2.02,
+        "silhouette_recall_2px_pct": 93.85,
+        "silhouette_recall_4px_pct": 96.9,
+        "interior_recall_2px_pct": 75.42,
+        "interior_recall_4px_pct": 77.8,
+        "all_cad_edges_recall_2px_pct": 81.52,
+        "all_cad_edges_recall_4px_pct": 84.6
+      },
+      {
+        "sobel_threshold": 15.0,
+        "restage_edge_pixels": 14353,
+        "restage_edge_density_pct": 1.37,
+        "silhouette_recall_2px_pct": 80.18,
+        "silhouette_recall_4px_pct": 84.46,
+        "interior_recall_2px_pct": 71.44,
+        "interior_recall_4px_pct": 75.12,
+        "all_cad_edges_recall_2px_pct": 74.1,
+        "all_cad_edges_recall_4px_pct": 78.07
+      },
+      {
+        "sobel_threshold": 20.0,
+        "restage_edge_pixels": 9094,
+        "restage_edge_density_pct": 0.87,
+        "silhouette_recall_2px_pct": 70.34,
+        "silhouette_recall_4px_pct": 77.32,
+        "interior_recall_2px_pct": 64.02,
+        "interior_recall_4px_pct": 69.27,
+        "all_cad_edges_recall_2px_pct": 65.55,
+        "all_cad_edges_recall_4px_pct": 70.64
+      }
+    ],
+    "silhouette_distance_px": {
+      "threshold": 8.0,
+      "truncated_max_search_px": 20,
+      "median": 0.0,
+      "mean": 0.32,
+      "p90": 1.0,
+      "p95": 1.41,
+      "max": 3.61
+    },
+    "best_shift_search": {
+      "dx": 0,
+      "dy": 2,
+      "silhouette_recall_2px_pct": 99.75
+    }
+  },
+  "pixel_true_composite": {
+    "dimensions": [
+      2048,
+      2048
+    ],
+    "cad_foreground_pixels": 1148337,
+    "cad_foreground_mismatched_pixels": 0,
+    "cad_foreground_max_abs_rgb_diff": 0,
+    "path": "preview/issue-32-hero-polish/single-slot-hero-cad-composite.png",
+    "sha256": "10a3b4f727930c6ee7678a301ac356e6d9bbe9c795ad70640da089cd38c982da"
+  },
+  "comparison_sheet": {
+    "path": "preview/issue-32-hero-polish/comparison-sheet.png",
+    "dimensions": [
+      2400,
+      980
+    ],
+    "sha256": "e713bd095683ce0e1d479cdc30e3e64b975e710b9f1dde2d7e8a764ab5f6a8ce"
+  }
+}
